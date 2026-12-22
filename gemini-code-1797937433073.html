@@ -1,0 +1,497 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>খতিয়ান নং- ৭০৩</title>
+    <link href="https://fonts.maateen.me/kalpurush/font.css" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Kalpurush', 'SolaimanLipi', 'Siyam Rupali', Arial, sans-serif;
+            background-color: #efefef;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 14px;
+            color: #111;
+            font-size: 13px;
+            line-height: 1.35;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        .toolbar {
+            width: 100%;
+            max-width: 297mm;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            align-items: center;
+            margin-bottom: 12px;
+        }
+
+        .btn {
+            padding: 7px 14px;
+            border: none;
+            border-radius: 4px;
+            font-size: 13px;
+            cursor: pointer;
+            font-family: inherit;
+            color: #fff;
+        }
+
+        .btn-print { background-color: #198754; }
+        .btn-print:hover { background-color: #157347; }
+
+        .btn-reset { background-color: #6c757d; }
+        .btn-reset:hover { background-color: #5c636a; }
+
+        .seal-editor {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            align-items: center;
+            background: #fff;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            padding: 5px 8px;
+            font-size: 12px;
+        }
+
+        .seal-editor input {
+            border: 1px solid #bbb;
+            border-radius: 3px;
+            padding: 3px 6px;
+            font-family: inherit;
+            font-size: 12px;
+            width: 140px;
+        }
+
+        .seal-editor input.small {
+            width: 90px;
+        }
+
+        .seal-editor input[type="color"] {
+            width: 28px;
+            height: 24px;
+            padding: 0;
+            border: none;
+            cursor: pointer;
+        }
+
+        .page-viewport {
+            width: 100%;
+            max-width: 297mm;
+            overflow-x: auto;
+            -webkit-overflow-scrolling: touch;
+            background: transparent;
+            padding-bottom: 6px;
+        }
+
+        .page {
+            width: 297mm;
+            min-width: 297mm;
+            min-height: 210mm;
+            background: #fff;
+            padding: 12mm 14mm 10mm 14mm;
+            box-shadow: 0 0 12px rgba(0,0,0,0.12);
+            position: relative;
+            margin: 0 auto;
+        }
+
+        [contenteditable="true"] {
+            outline: none;
+            font-family: 'Kalpurush', 'SolaimanLipi', 'Siyam Rupali', Arial, sans-serif !important;
+            border-radius: 2px;
+            transition: background-color 0.15s ease;
+        }
+
+        [contenteditable="true"]:hover {
+            background-color: rgba(25, 135, 84, 0.07);
+        }
+
+        [contenteditable="true"]:focus {
+            background-color: rgba(25, 135, 84, 0.14);
+            box-shadow: inset 0 -1px 0 #198754;
+        }
+
+        .doc-title {
+            text-align: center;
+            font-size: 22px;
+            font-weight: 700;
+            margin-bottom: 14px;
+            letter-spacing: 0.2px;
+        }
+
+        .meta-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 14.5px;
+            margin-bottom: 8px;
+            gap: 8px;
+        }
+
+        .meta-item { white-space: nowrap; }
+
+        table.khatian-table {
+            width: 100%;
+            border-collapse: collapse;
+            table-layout: fixed;
+            border: 1.2px solid #222;
+        }
+
+        table.khatian-table th,
+        table.khatian-table td {
+            border: 1px solid #222;
+            padding: 4px 5px;
+            vertical-align: top;
+            word-wrap: break-word;
+        }
+
+        table.khatian-table thead th {
+            text-align: center;
+            vertical-align: middle;
+            font-weight: 400;
+            font-size: 13px;
+            line-height: 1.25;
+            background-color: #fff;
+        }
+
+        .col-owner { width: 17.5%; }
+        .col-share { width: 7.5%; }
+        .col-tax { width: 6.5%; }
+        .col-dag { width: 6.5%; }
+        .col-class-agri { width: 5.5%; }
+        .col-class-non { width: 5.5%; }
+        .col-total-acre { width: 5.5%; }
+        .col-total-dec { width: 6.5%; }
+        .col-part-share { width: 8.5%; }
+        .col-part-acre { width: 6.5%; }
+        .col-part-dec { width: 8%; }
+        .col-remark { width: 12.5%; }
+
+        .num-row td { text-align: center; font-size: 11.5px; padding: 3px 4px; }
+        .data-row td { height: 365px; font-size: 13px; line-height: 1.48; }
+        .text-center { text-align: center; }
+        .owner-block { line-height: 1.5; }
+        .share-item { margin-bottom: 18px; text-align: center; }
+
+        .summary-row td {
+            vertical-align: middle;
+            font-size: 12.5px;
+            padding: 6px 5px;
+            min-height: 46px;
+        }
+
+        .summary-note-left { line-height: 1.4; }
+        .summary-note-mid { padding-left: 10px !important; }
+        .summary-total-label {
+            text-align: right;
+            padding-right: 10px !important;
+            border-right: none !important;
+        }
+        .summary-total-acre { text-align: center; border-left: none !important; }
+        .summary-total-dec { text-align: center; }
+
+        .bottom-marks {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-top: 12px;
+            padding: 0 28px 0 0;
+            position: relative;
+            min-height: 120px;
+        }
+
+        .seal-wrap {
+            margin: 0 auto;
+            width: 116px;
+            height: 116px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: transparent;
+        }
+
+        .seal-wrap svg {
+            width: 116px;
+            height: 116px;
+            display: block;
+            font-family: 'Kalpurush', 'SolaimanLipi', 'Siyam Rupali', Arial, sans-serif;
+        }
+
+        .qr-wrap {
+            position: absolute;
+            right: 10px;
+            top: 8px;
+            width: 82px;
+            height: 82px;
+        }
+
+        .qr-wrap canvas,
+        .qr-wrap img {
+            width: 82px !important;
+            height: 82px !important;
+        }
+
+        @media (max-width: 768px) {
+            body { padding: 10px; }
+            .toolbar { gap: 6px; }
+            .btn { padding: 6px 11px; font-size: 12px; }
+            .seal-editor input { width: 120px; }
+        }
+
+        @media print {
+            body { background: none; padding: 0; }
+            .toolbar { display: none; }
+            .page-viewport { overflow: visible; max-width: none; padding-bottom: 0; }
+            [contenteditable="true"] { background-color: transparent !important; box-shadow: none !important; }
+            .page {
+                box-shadow: none;
+                margin: 0;
+                width: 100%;
+                min-width: 0;
+                min-height: auto;
+                padding: 6mm 8mm;
+            }
+            @page { size: A4 landscape; margin: 0; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="toolbar">
+        <button class="btn btn-print" onclick="window.print()">প্রিন্ট করুন (Print Landscape)</button>
+        <div class="seal-editor">
+            <label>সিলের উপরের লেখা:</label>
+            <input type="text" id="sealOuterInput" value="জেলা রেকর্ড রুম, জেলা প্রশাসকের কার্যালয়">
+            <label>জেলা:</label>
+            <input type="text" id="sealDistrictInput" class="small" value="কুমিল্লা">
+            <label>মাঝে:</label>
+            <input type="text" id="sealInnerTopInput" class="small" value="গণপ্রজাতন্ত্রী বাংলাদেশ">
+            <input type="text" id="sealInnerBottomInput" class="small" value="সরকার">
+            <label>রঙ:</label>
+            <input type="color" id="sealColorInput" value="#0e1b52">
+        </div>
+        <button class="btn btn-reset" onclick="resetDoc()">রিসেট</button>
+    </div>
+
+    <div class="page-viewport">
+        <div class="page" id="khatianPage">
+            <div class="doc-title" contenteditable="true">খতিয়ান নং- ৭০৩</div>
+
+            <div class="meta-row">
+                <div class="meta-item">বিভাগ : <span contenteditable="true">চট্টগ্রাম</span></div>
+                <div class="meta-item">জেলা : <span contenteditable="true">কুমিল্লা</span></div>
+                <div class="meta-item">উপজেলা : <span contenteditable="true">কুমিল্লা</span></div>
+                <div class="meta-item">মৌজা : <span contenteditable="true">কুমিল্লা</span></div>
+                <div class="meta-item">জে এল নং : <span contenteditable="true">কুমিল্লা</span></div>
+                <div class="meta-item">রেঃ সাঃ নং : <span contenteditable="true"></span></div>
+            </div>
+
+            <table class="khatian-table">
+                <thead>
+                    <tr>
+                        <th rowspan="2" class="col-owner" contenteditable="true">মালিকের নাম ও ঠিকানা</th>
+                        <th rowspan="2" class="col-share" contenteditable="true">অংশ</th>
+                        <th rowspan="2" class="col-tax" contenteditable="true">রাজস্ব</th>
+                        <th rowspan="2" class="col-dag" contenteditable="true">দাগ নং</th>
+                        <th colspan="2" contenteditable="true">জমির শ্রেণী</th>
+                        <th colspan="2" contenteditable="true">দাগের মোট পরিমাণ</th>
+                        <th rowspan="2" class="col-part-share" contenteditable="true">দাগের মধ্যে<br>অত্র খতিয়ানের<br>অংশ</th>
+                        <th colspan="2" contenteditable="true">অংশানুযায়ী জমির<br>পরিমাণ</th>
+                        <th rowspan="2" class="col-remark" contenteditable="true">দখল বিষয়ক বা<br>অন্যান্য বিশেষ মন্তব্য</th>
+                    </tr>
+                    <tr>
+                        <th class="col-class-agri" contenteditable="true">কৃষি</th>
+                        <th class="col-class-non" contenteditable="true">অকৃষি</th>
+                        <th class="col-total-acre" contenteditable="true">একর</th>
+                        <th class="col-total-dec" contenteditable="true">শতাংশ</th>
+                        <th class="col-part-acre" contenteditable="true">একর</th>
+                        <th class="col-part-dec" contenteditable="true">শতাংশ</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr class="num-row">
+                        <td contenteditable="true">০১</td>
+                        <td contenteditable="true">০২</td>
+                        <td contenteditable="true">০৩</td>
+                        <td contenteditable="true">০৪</td>
+                        <td contenteditable="true">০৫(ক)</td>
+                        <td contenteditable="true">০৫(খ)</td>
+                        <td contenteditable="true">০৬(ক)</td>
+                        <td contenteditable="true">০৬(খ)</td>
+                        <td contenteditable="true">০৭</td>
+                        <td contenteditable="true">৮(ক)</td>
+                        <td contenteditable="true">৮(খ)</td>
+                        <td contenteditable="true">৯</td>
+                    </tr>
+                    <tr class="data-row">
+                        <td>
+                            <div class="owner-block" contenteditable="true">
+                                দং বক্স আলী<br>
+                                পিং নুর উদ্দীন<br>
+                                হায়াতুন্নবী<br>
+                                পিং বক্স আলী<br>
+                                সাং নিজ
+                            </div>
+                        </td>
+                        <td>
+                            <div class="share-item" contenteditable="true">০.৮৫৮</div>
+                            <div class="share-item" contenteditable="true">০.১৪২</div>
+                        </td>
+                        <td class="text-center" contenteditable="true">১০</td>
+                        <td class="text-center" contenteditable="true">৪১৬০</td>
+                        <td contenteditable="true"></td>
+                        <td contenteditable="true">বাড়ী</td>
+                        <td contenteditable="true"></td>
+                        <td class="text-center" contenteditable="true">২৭০০</td>
+                        <td class="text-center" contenteditable="true">০.২৫</td>
+                        <td contenteditable="true"></td>
+                        <td class="text-center" contenteditable="true">০৭০০</td>
+                        <td class="text-center" contenteditable="true">ঘর/৩</td>
+                    </tr>
+                    <tr class="summary-row">
+                        <td class="summary-note-left" contenteditable="true">
+                            ধারামতে নোট বা পরিবর্তন<br>
+                            মায় মোকদ্দমা নং এবং সন
+                        </td>
+                        <td class="text-center" contenteditable="true">১.০০০</td>
+                        <td colspan="4" class="summary-note-mid" contenteditable="true">পরিবার পরিকল্পনা গ্রহণ করুন</td>
+                        <td colspan="3" class="summary-total-label" contenteditable="true">মোট জমি :</td>
+                        <td class="summary-total-acre" contenteditable="true">০</td>
+                        <td class="summary-total-dec" contenteditable="true">০৭০০</td>
+                        <td contenteditable="true"></td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <div class="bottom-marks">
+                <div class="seal-wrap">
+                    <svg id="sealSvg" viewBox="0 0 240 240" xmlns="http://www.w3.org/2000/svg">
+                        <defs>
+                            <!-- Outer curved text path -->
+                            <path id="outerArc" d="M 38,148 A 86,86 0 1,1 202,148" fill="none" />
+                            <!-- Inner top curved text path -->
+                            <path id="innerTopArc" d="M 74,116 A 46,46 0 1,1 166,116" fill="none" />
+                        </defs>
+
+                        <!-- Outer & Inner Circles (no background fill) -->
+                        <circle class="seal-stroke" cx="120" cy="120" r="108" fill="none" stroke="#0e1b52" stroke-width="2.2" />
+                        <circle class="seal-stroke" cx="120" cy="120" r="68" fill="none" stroke="#0e1b52" stroke-width="1.8" />
+
+                        <!-- Center emblem dark circle -->
+                        <circle class="seal-fill" cx="120" cy="116" r="35" fill="#0e1b52" />
+
+                        <!-- Simplified Bangladesh map silhouette inside emblem (white knockout) -->
+                        <path fill="#ffffff" d="M117,92 L120,94 L123,93 L125,97 L129,99 L131,103 L129,107 L133,110 L132,115 L129,117 L131,122 L128,128 L125,126 L124,132 L121,136 L119,134 L120,127 L116,125 L112,127 L109,124 L111,119 L107,114 L109,109 L107,104 L111,100 L114,96 Z" />
+
+                        <!-- Bottom district wedge -->
+                        <path class="seal-stroke" d="M 55,204 L 84,174 L 156,174 L 185,204" fill="none" stroke="#0e1b52" stroke-width="1.6" />
+                        <path class="seal-fill" d="M 84,174 L 156,174" fill="none" />
+
+                        <!-- Stars -->
+                        <g class="seal-fill" fill="#0e1b52" font-size="14" text-anchor="middle">
+                            <text x="68" y="138">★</text>
+                            <text x="78" y="156">★</text>
+                            <text x="172" y="138">★</text>
+                            <text x="162" y="156">★</text>
+                        </g>
+
+                        <!-- Editable Texts -->
+                        <text class="seal-fill" fill="#0e1b52" font-size="20" font-weight="600" text-anchor="middle">
+                            <textPath id="sealOuterText" href="#outerArc" startOffset="50%">জেলা রেকর্ড রুম, জেলা প্রশাসকের কার্যালয়</textPath>
+                        </text>
+
+                        <text class="seal-fill" fill="#0e1b52" font-size="15.5" font-weight="600" text-anchor="middle">
+                            <textPath id="sealInnerTopText" href="#innerTopArc" startOffset="50%">গণপ্রজাতন্ত্রী বাংলাদেশ</textPath>
+                        </text>
+
+                        <text id="sealInnerBottomText" class="seal-fill" x="120" y="166" fill="#0e1b52" font-size="15.5" font-weight="600" text-anchor="middle">সরকার</text>
+                        <text id="sealDistrictText" class="seal-fill" x="120" y="206" fill="#0e1b52" font-size="20" font-weight="700" text-anchor="middle">কুমিল্লা</text>
+                    </svg>
+                </div>
+                <div class="qr-wrap" id="qrcode"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const pageEl = document.getElementById("khatianPage");
+        const initialHTML = pageEl.innerHTML;
+
+        const sealOuterInput = document.getElementById("sealOuterInput");
+        const sealDistrictInput = document.getElementById("sealDistrictInput");
+        const sealInnerTopInput = document.getElementById("sealInnerTopInput");
+        const sealInnerBottomInput = document.getElementById("sealInnerBottomInput");
+        const sealColorInput = document.getElementById("sealColorInput");
+
+        function updateSeal() {
+            const outer = document.getElementById("sealOuterText");
+            const district = document.getElementById("sealDistrictText");
+            const innerTop = document.getElementById("sealInnerTopText");
+            const innerBottom = document.getElementById("sealInnerBottomText");
+            const color = sealColorInput.value;
+
+            if (outer) outer.textContent = sealOuterInput.value;
+            if (district) district.textContent = sealDistrictInput.value;
+            if (innerTop) innerTop.textContent = sealInnerTopInput.value;
+            if (innerBottom) innerBottom.textContent = sealInnerBottomInput.value;
+
+            document.querySelectorAll(".seal-stroke").forEach(el => el.setAttribute("stroke", color));
+            document.querySelectorAll(".seal-fill").forEach(el => el.setAttribute("fill", color));
+        }
+
+        function renderDummyQR() {
+            const box = document.getElementById("qrcode");
+            box.innerHTML = "";
+            new QRCode(box, {
+                text: "\u0000",
+                width: 82,
+                height: 82,
+                colorDark: "#111111",
+                colorLight: "#ffffff",
+                correctLevel: QRCode.CorrectLevel.L
+            });
+        }
+
+        function bindPlainTextPaste() {
+            document.querySelectorAll('[contenteditable="true"]').forEach(el => {
+                el.addEventListener("paste", function (e) {
+                    e.preventDefault();
+                    const text = (e.clipboardData || window.clipboardData).getData("text/plain");
+                    document.execCommand("insertText", false, text);
+                });
+            });
+        }
+
+        function resetDoc() {
+            pageEl.innerHTML = initialHTML;
+            sealOuterInput.value = "জেলা রেকর্ড রুম, জেলা প্রশাসকের কার্যালয়";
+            sealDistrictInput.value = "কুমিল্লা";
+            sealInnerTopInput.value = "গণপ্রজাতন্ত্রী বাংলাদেশ";
+            sealInnerBottomInput.value = "সরকার";
+            sealColorInput.value = "#0e1b52";
+            bindPlainTextPaste();
+            updateSeal();
+            renderDummyQR();
+        }
+
+        [sealOuterInput, sealDistrictInput, sealInnerTopInput, sealInnerBottomInput, sealColorInput].forEach(el => {
+            el.addEventListener("input", updateSeal);
+        });
+
+        bindPlainTextPaste();
+        updateSeal();
+        renderDummyQR();
+    </script>
+
+</body>
+</html>
